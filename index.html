@@ -77,6 +77,43 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .opening .flap{transform:rotateX(180deg)}
 .opening .seal{opacity:0}
 
+/* ================= ЗАМОК ================= */
+.lock-wrap{
+  margin:26px auto 0;width:min(100%,340px);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:26px 24px 24px;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(145deg,#ffffff0c,#ffffff03);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 18px 44px #08060b66;
+}
+.padlock{position:relative;width:78px;height:78px;display:grid;place-items:center;margin-bottom:2px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.padlock svg{width:100%;height:100%;filter:drop-shadow(0 8px 16px #08060b88)}
+.padlock .shackle{transform-origin:50% 42%;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .4s}
+.padlock.unlocked{transform:translateY(-4px) rotate(-2deg)}
+.padlock.unlocked .shackle{transform:translateY(-5px) rotate(-14deg);opacity:.95}
+.lock-code-label{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--rose);margin-bottom:2px}
+.code-inputs{display:flex;gap:12px;justify-content:center}
+.code-input{
+  width:56px;height:64px;text-align:center;font-family:"Cormorant Garamond",serif;font-size:30px;
+  color:#fff0ef;background:#241a2ce6;border:1px solid rgba(217,167,180,.4);border-radius:12px;
+  outline:none;caret-color:var(--rose);transition:border-color .3s,box-shadow .3s,transform .2s;
+  font-variant-numeric:tabular-nums;
+}
+.code-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(217,167,180,.15),0 8px 22px #08060b77}
+.code-input.filled{border-color:rgba(217,167,180,.65)}
+.code-input.error{animation:shake .45s ease;border-color:#c96f7f}
+.code-submit{
+  margin-top:6px;padding:12px 30px;border-radius:999px;border:1px solid rgba(217,167,180,.5);
+  background:linear-gradient(145deg,#d9a7b41f,#d9a7b40a);color:#f0dbe2;font:inherit;font-size:10.5px;
+  letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background .3s,border-color .3s,transform .2s,box-shadow .3s;
+}
+.code-submit:hover{background:linear-gradient(145deg,#d9a7b433,#d9a7b41a);border-color:var(--rose);transform:translateY(-2px);box-shadow:0 12px 28px #08060b77}
+.code-submit:active{transform:translateY(0)}
+.lock-hint{font-size:10.5px;letter-spacing:.08em;color:#a999a8;line-height:1.7;text-align:center}
+.lock-hint .units{color:#e5c4cd;font-weight:500}
+.unlock-success{animation:unlockGlow .9s ease}
+@keyframes unlockGlow{0%{box-shadow:0 18px 44px #08060b66}40%{box-shadow:0 0 0 4px rgba(217,167,180,.25),0 18px 44px #08060b88}100%{box-shadow:0 18px 44px #08060b66}}
+
 /* ================= ПИСЬМО ================= */
 .heart{font-size:23px;color:var(--rose);margin:0 0 16px}
 .message{max-width:590px;margin:0 auto 42px;color:#eadde0;font-family:"Cormorant Garamond",serif;font-size:clamp(22px,4vw,30px);line-height:1.45;white-space:pre-line}
@@ -99,6 +136,8 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
   .grid{grid-template-columns:1fr;gap:10px;margin-top:34px}
   .counter{gap:6px}.unit{padding:17px 3px}.num{font-size:36px}
   .unit small{font-size:8px;letter-spacing:.12em}.message{margin-bottom:32px}
+  .code-input{width:48px;height:58px;font-size:26px}
+  .lock-wrap{padding:22px 16px 20px}
 }
 </style>
 </head>
@@ -115,47 +154,50 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 
     <div class="grid">
 
-      <!-- письмо №1 — открытое -->
-      <button class="card" id="openFirst" aria-label="Открыть первое письмо">
-        <span class="card-top">
-          <span class="card-num">письмо № 01</span>
-          <span class="pill">открыто</span>
-        </span>
-        <span class="mini"><span class="mini-flap"></span><span class="mini-seal">♡</span></span>
-        <span class="card-title">Тот самый день</span>
-        <span class="card-hint">С него всё началось — и я до сих пор улыбаюсь, вспоминая.</span>
-        <span class="card-foot"><span>17 октября 2026</span><span class="card-arrow">→</span></span>
-      </button>
+  <!-- письмо №1 — открытое -->
+  <button class="card" id="openFirst" aria-label="Открыть первое письмо">
+    <span class="card-top">
+      <span class="card-num">письмо № 01</span>
+      <span class="pill">открыто</span>
+    </span>
+    <span class="mini"><span class="mini-flap"></span><span class="mini-seal">♡</span></span>
+    <span class="card-title">Тот самый день</span>
+    <span class="card-hint">С него всё началось — и я до сих пор улыбаюсь, вспоминая.</span>
+    <span class="card-foot"><span>17 октября 2026</span><span class="card-arrow">→</span></span>
+  </button>
 
-      <!-- запечатанные письма -->
-      <button class="card locked" aria-disabled="true">
-        <span class="card-top"><span class="card-num">письмо № 02</span><span class="pill locked">запечатано</span></span>
-        <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
-        <span class="card-title">Следующее письмо</span>
-        <span class="card-hint">Уже пишется. Откроется, когда придёт время.</span>
-        <span class="card-foot"><span>скоро</span><span class="card-arrow">✧</span></span>
-      </button>
+  <!-- письмо №2 — теперь открытое -->
+  <button class="card" id="openSecond" aria-label="Открыть второе письмо">
+    <span class="card-top">
+      <span class="card-num">письмо № 02</span>
+      <span class="pill">открыто</span>
+    </span>
+    <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
+    <span class="card-title">Как спокойно</span>
+    <span class="card-hint">Только с тобой мне не страшно</span>
+    <span class="card-foot"><span>скоро</span><span class="card-arrow">→</span></span>
+  </button>
 
-      <button class="card locked" aria-disabled="true">
-        <span class="card-top"><span class="card-num">письмо № 03</span><span class="pill locked">запечатано</span></span>
-        <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
-        <span class="card-title">О чём я молчу</span>
-        <span class="card-hint">Слова, которые я всё никак не скажу вслух.</span>
-        <span class="card-foot"><span>скоро</span><span class="card-arrow">✧</span></span>
-      </button>
+  <button class="card locked" aria-disabled="true">
+    <span class="card-top"><span class="card-num">письмо № 03</span><span class="pill locked">запечатано</span></span>
+    <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
+    <span class="card-title">О чём я молчу</span>
+    <span class="card-hint">Слова, которые я всё никак не скажу вслух.</span>
+    <span class="card-foot"><span>скоро</span><span class="card-arrow">✧</span></span>
+  </button>
 
-      <button class="card locked" aria-disabled="true">
-        <span class="card-top"><span class="card-num">письмо № 04</span><span class="pill locked">запечатано</span></span>
-        <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
-        <span class="card-title">Про нас</span>
-        <span class="card-hint">Немного о прошлом.</span>
-        <span class="card-foot"><span>позже</span><span class="card-arrow">✧</span></span>
-      </button>
+  <button class="card locked" aria-disabled="true">
+    <span class="card-top"><span class="card-num">письмо № 04</span><span class="pill locked">запечатано</span></span>
+    <span class="mini"><span class="mini-flap"></span><span class="mini-seal">✧</span></span>
+    <span class="card-title">Про нас</span>
+    <span class="card-hint">Немного о прошлом.</span>
+    <span class="card-foot"><span>позже</span><span class="card-arrow">✧</span></span>
+  </button>
 
-    </div>
+</div>
 
     <div class="collection-foot">
-      <span class="count">открыто только одно😊</span>
+      <span class="count">открыто два😊</span>
       С КАЖДЫМ ДНЁМ — ЧУТЬ БОЛЬШЕ ♡
     </div>
   </section>
@@ -190,22 +232,91 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <button class="back" id="back">← вернуться к конверту</button>
   </section>
 
+<!-- ================= 2.1 ЭКРАН С КОНВЕРТОМ ДЛЯ ПИСЬМА №2 + ЗАМОК ================= -->
+<section class="screen hidden" id="welcome2">
+  <div class="eyebrow">Как спокойно</div>
+  <h1>И вновь<br>для тебя</h1>
+  <div class="intro">Открой, когда будешь готова 💖</div>
+
+  <!-- Замок с кодом -->
+  <div class="lock-wrap" id="lockWrap">
+    <div class="padlock" id="padlock" aria-hidden="true">
+      <!-- SVG реального замка -->
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- shackle -->
+        <path class="shackle" d="M32 46 V34 C32 23 40 15 50 15 C60 15 68 23 68 34 V46"
+              stroke="#e8bac5" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <!-- body -->
+        <rect x="22" y="44" width="56" height="44" rx="10" fill="#a96f84" stroke="#edc4cc" stroke-width="2"/>
+        <!-- keyhole -->
+        <circle cx="50" cy="62" r="6" fill="#3d1f2b"/>
+        <rect x="47.5" y="66" width="5" height="12" rx="2.5" fill="#3d1f2b"/>
+      </svg>
+    </div>
+
+    <div class="lock-code-label">код доступа</div>
+    <div class="code-inputs" id="codeInputs">
+      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="0" aria-label="Цифра 1">
+      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="1" aria-label="Цифра 2">
+      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="2" aria-label="Цифра 3">
+    </div>
+    <button class="code-submit" id="codeSubmit">открыть письмо</button>
+    <div class="lock-hint">
+      Подсказка: <span class="units">количество единиц</span>
+    </div>
+  </div>
+
+  <div class="envelope-wrap" id="openLetter2" role="button" tabindex="0" aria-label="Открыть второе письмо" style="display:none;">
+    <div class="envelope"></div><div class="flap"></div><div class="seal">✧</div>
+  </div>
+  <div class="tap" id="tapHint" style="display:none;">нажми на конверт</div>
+  <button class="back small" id="backToCollection2">← к коллекции писем</button>
+</section>
+
+<!-- ================= 3.1 САМО ПИСЬМО №2 ================= -->
+<section class="screen hidden" id="letter2">
+  <div class="heart">✦♡ &nbsp; 💗 &nbsp; ♡✦</div>
+  <div class="eyebrow">заготовка второго письма</div>
+  <p class="message" id="personalMessage2"></p>
+  <h3>Ты мой смысл жизни, моя мечта и цель<br>Люблю тебя<br>💕💓💕</h3>
+  <div class="counter-label">мы вместе уже</div>
+  <div class="counter">
+    <div class="unit"><div class="num" id="days2">000</div><small>дней</small></div>
+    <div class="unit"><div class="num" id="hours2">00</div><small>часов</small></div>
+    <div class="unit"><div class="num" id="minutes2">00</div><small>минут</small></div>
+    <div class="unit"><div class="num" id="seconds2">00</div><small>секунд</small></div>
+  </div>
+  <div class="since" id="sinceText2"></div>
+  <div class="footer">С КАЖДЫМ ДНЁМ — ЧУТЬ БОЛЬШЕ ♡</div>
+  <button class="back" id="back2">← вернуться к конверту</button>
+</section>
 </main>
 
 <div class="toast" id="toast">Это письмо ещё запечатано 💌</div>
 
 <script>
-//😇🥰😊☺️🤗😭😞❤️💕💓❣️💗🩷💖♾️❤️‍🩹💘❤️‍🔥👉👈
 //============================== настройки письма №1 ==============================
 const START_DATE = "2026-10-17T18:00:00";
 const PERSONAL_MESSAGE = "Люблю тебя больше всего на свете:\nбезгранично, неимоверно сильно\n💗🩷💗\nЭту дату я запомню на всю жизнь, хотя дело, конечно, не в дате, а в том, что произошло.\nЯ еще не раз расскажу тебе об этом, но сейчас скажу кратко: это был изумительный день, никогда я ещё не был так уверен в чём-то, как тогда. И я так рад, что всё получилось🥰\nЯ сказал, что не жалею о поступлении в лицей, единственная причина — это ты✨\nЯ ни о чём не жалею — каждая ошибка, каждое препятствие в моей жизни вело меня к тебе🤗";
+
+//============================== настройки письма №2 (заготовка) ==============================
+const START_DATE_2 = "2026-10-17T18:00:00"; // при необходимости поменяйте
+const PERSONAL_MESSAGE_2 = "Мне так приятно быть с тобой. Мне просто не описать тех чувств, когда ты рядом. Все мои мысли успокаиваются, а душа греется в твоем тепле. Я словно гдето вдали от всего мира, где могу спокойно отдохнуть от всех. И как приятен мне твой голос, он для меня уже родной. Готов отдать все, лишь бы провести побольше времени вместе. Ты — мой уютный дом, в котором я чувствую себя в безопасности. Спасибо что осветила мою жизнь. Только ты даешь мне душевное спокойствие, только ты делаешь меня по настоящему счастливым";
+
+//============================== КОД ДЛЯ ЗАМКА ==============================
+const SECRET_CODE = "444";
+
 //===============================================================================
-//Я обожаю тебя, ты самый луший человек, которого я встречал за всю свою жизнь. Если читеаешь это, помни, я очень сильно тебя люблю, я хочу доверить тебе всю свою жизнь)
 document.getElementById("personalMessage").textContent = PERSONAL_MESSAGE;
+document.getElementById("personalMessage2").textContent = PERSONAL_MESSAGE_2;
 
 const start = new Date(START_DATE);
+const start2 = new Date(START_DATE_2);
+
 document.getElementById("sinceText").textContent =
   "с " + start.toLocaleDateString("ru-RU", {day:"numeric", month:"long", year:"numeric"});
+document.getElementById("sinceText2").textContent =
+  "с " + start2.toLocaleDateString("ru-RU", {day:"numeric", month:"long", year:"numeric"});
 
 function updateCounter(){
   let diff = Math.max(0, Date.now() - start.getTime());
@@ -218,14 +329,30 @@ function updateCounter(){
   document.getElementById("minutes").textContent = String(minutes).padStart(2,"0");
   document.getElementById("seconds").textContent = String(seconds).padStart(2,"0");
 }
+
+function updateCounter2(){
+  let diff = Math.max(0, Date.now() - start2.getTime());
+  const days = Math.floor(diff / 86400000); diff %= 86400000;
+  const hours = Math.floor(diff / 3600000); diff %= 3600000;
+  const minutes = Math.floor(diff / 60000);
+  const seconds = Math.floor((Date.now() - start2.getTime()) / 1000) % 60;
+  document.getElementById("days2").textContent    = String(days).padStart(3,"0");
+  document.getElementById("hours2").textContent   = String(hours).padStart(2,"0");
+  document.getElementById("minutes2").textContent = String(minutes).padStart(2,"0");
+  document.getElementById("seconds2").textContent = String(seconds).padStart(2,"0");
+}
+
 updateCounter();
-setInterval(updateCounter, 1000);
+updateCounter2();
+setInterval(() => { updateCounter(); updateCounter2(); }, 1000);
 
 /* -------------------- переключение экранов -------------------- */
 const screens = {
   collection: document.getElementById("collection"),
   welcome:    document.getElementById("welcome"),
-  letter:     document.getElementById("letter")
+  letter:     document.getElementById("letter"),
+  welcome2:   document.getElementById("welcome2"),
+  letter2:    document.getElementById("letter2")
 };
 
 function showScreen(name){
@@ -233,7 +360,7 @@ function showScreen(name){
   const el = screens[name];
   el.classList.remove("hidden");
   el.classList.remove("appear");
-  void el.offsetWidth;          // перезапуск анимации появления
+  void el.offsetWidth;
   el.classList.add("appear");
   window.scrollTo({top:0, left:0, behavior:"instant" in window ? "instant" : "auto"});
 }
@@ -254,8 +381,9 @@ function showToast(text){
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
 }
 
-/* -------------------- коллекция → конверт -------------------- */
-const firstCard = document.getElementById("openFirst");
+/* -------------------- коллекция → конверты -------------------- */
+const firstCard  = document.getElementById("openFirst");
+const secondCard = document.getElementById("openSecond");
 
 document.querySelectorAll(".card").forEach(card => {
   card.addEventListener("click", () => {
@@ -267,12 +395,16 @@ document.querySelectorAll(".card").forEach(card => {
     card.classList.add("opening");
     setTimeout(() => {
       card.classList.remove("opening");
-      showScreen("welcome");
+      if (card.id === "openSecond") {
+        showScreen("welcome2");
+      } else {
+        showScreen("welcome");
+      }
     }, 430);
   });
 });
 
-/* -------------------- конверт → письмо -------------------- */
+/* -------------------- конверт №1 → письмо №1 -------------------- */
 const envelope = document.getElementById("openLetter");
 
 function openEnvelope(){
@@ -280,7 +412,7 @@ function openEnvelope(){
   envelope.classList.add("opening");
   setTimeout(() => {
     showScreen("letter");
-    envelope.classList.remove("opening");   // сброс, чтобы в следующий раз открывался заново
+    envelope.classList.remove("opening");
   }, 450);
 }
 
@@ -289,10 +421,135 @@ envelope.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
 });
 
+/* -------------------- ЗАМОК И КОД ДЛЯ ПИСЬМА №2 -------------------- */
+const lockWrap = document.getElementById("lockWrap");
+const padlock = document.getElementById("padlock");
+const codeInputs = Array.from(document.querySelectorAll(".code-input"));
+const codeSubmit = document.getElementById("codeSubmit");
+const envelope2 = document.getElementById("openLetter2");
+const tapHint = document.getElementById("tapHint");
+
+let secondUnlocked = false;
+let lockBusy = false;
+
+function getCodeValue(){
+  return codeInputs.map(inp => inp.value.trim()).join("");
+}
+
+function clearCodeInputs(){
+  codeInputs.forEach(inp => {
+    inp.value = "";
+    inp.classList.remove("filled", "error");
+  });
+  codeInputs[0].focus();
+}
+
+function unlockSecondLetter(){
+  if (secondUnlocked) return;
+  secondUnlocked = true;
+  lockBusy = true;
+
+  // визуал: замок открывается
+  padlock.classList.add("unlocked");
+  lockWrap.classList.add("unlock-success");
+  codeInputs.forEach(inp => { inp.disabled = true; });
+  codeSubmit.disabled = true;
+  codeSubmit.textContent = "открыто ✦";
+  codeSubmit.style.opacity = ".6";
+  codeSubmit.style.cursor = "default";
+
+  // скрываем замок и показываем конверт
+  setTimeout(() => {
+    lockWrap.style.transition = "opacity .5s ease, transform .5s ease";
+    lockWrap.style.opacity = "0";
+    lockWrap.style.transform = "translateY(-8px) scale(.96)";
+    setTimeout(() => {
+      lockWrap.style.display = "none";
+      envelope2.style.display = "";
+      tapHint.style.display = "";
+      envelope2.focus();
+      lockBusy = false;
+    }, 500);
+  }, 550);
+}
+
+function tryUnlock(){
+  if (secondUnlocked || lockBusy) return;
+  const code = getCodeValue();
+  if (code === SECRET_CODE) {
+    unlockSecondLetter();
+  } else {
+    codeInputs.forEach(inp => {
+      inp.classList.add("error");
+    });
+    setTimeout(() => {
+      codeInputs.forEach(inp => {
+        inp.classList.remove("error");
+        inp.value = "";
+        inp.classList.remove("filled");
+      });
+      codeInputs[0].focus();
+    }, 500);
+    showToast("Неверный код. Попробуй ещё 💫");
+  }
+}
+
+// автопереход между полями
+codeInputs.forEach((input, idx) => {
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/\D/g, "").slice(0, 1);
+    if (input.value) {
+      input.classList.add("filled");
+      if (idx < codeInputs.length - 1) {
+        codeInputs[idx + 1].focus();
+      }
+    } else {
+      input.classList.remove("filled");
+    }
+  });
+
+  input.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !input.value && idx > 0) {
+      codeInputs[idx - 1].focus();
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      tryUnlock();
+    }
+  });
+
+  input.addEventListener("focus", () => {
+    input.select();
+  });
+});
+
+codeSubmit.addEventListener("click", tryUnlock);
+
+// защита от ручного открытия второго конверта до разблокировки
+function openEnvelope2(){
+  if (!secondUnlocked) return;
+  if (envelope2.classList.contains("opening")) return;
+  envelope2.classList.add("opening");
+  setTimeout(() => {
+    showScreen("letter2");
+    envelope2.classList.remove("opening");
+  }, 450);
+}
+
+envelope2.addEventListener("click", openEnvelope2);
+envelope2.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope2(); }
+});
+
 /* -------------------- назад -------------------- */
 document.getElementById("back").addEventListener("click", () => showScreen("welcome"));
+document.getElementById("back2").addEventListener("click", () => showScreen("welcome2"));
 document.getElementById("backToCollection").addEventListener("click", () => {
   envelope.classList.remove("opening");
+  showScreen("collection");
+});
+document.getElementById("backToCollection2").addEventListener("click", () => {
+  envelope2.classList.remove("opening");
   showScreen("collection");
 });
 </script>
