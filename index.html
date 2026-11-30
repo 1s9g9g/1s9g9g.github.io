@@ -11,11 +11,17 @@
 
 :root{color-scheme:dark;--bg:#17121f;--rose:#d9a7b4;--cream:#f7eee8;--muted:#b9aab7;--line:rgba(255,231,238,.17)}
 *{box-sizing:border-box} html{min-height:100%;background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--cream);font-family:Manrope, sans-serif;background:radial-gradient(ellipse at 50% 15%,#493044 0%,#251b2d 38%,#17121f 78%);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 0.65px,transparent .65px);background-size:34px 34px;-webkit-mask-image:linear-gradient(to bottom,black,transparent 85%);mask-image:linear-gradient(to bottom,black,transparent 85%)}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Manrope, sans-serif;background:radial-gradient(ellipse at 50% 15%,#493044 0%,#251b2d 38%,#17121f 78%);overflow-x:hidden;transition:color 1.2s ease}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 0.65px,transparent .65px);background-size:34px 34px;-webkit-mask-image:linear-gradient(to bottom,black,transparent 85%);mask-image:linear-gradient(to bottom,black,transparent 85%);z-index:0}
 
-.center{min-height:100vh;display:grid;place-items:center;padding:34px 18px;position:relative}
-.screen{width:min(100%,760px);text-align:center;position:relative;z-index:1}
+body.warm{--rose:#f2a65a;--cream:#fff1dd;--muted:#d9b48f;--line:rgba(255,214,170,.22)}
+.warm-bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(ellipse at 50% 15%,#5a3418 0%,#3a2412 38%,#1f150c 78%);transition:opacity 1.6s ease}
+.warm-bg.show{opacity:1}
+
+.eyebrow,.heart,.heartbeat-hint,.heartbeat-text,.footer,.back,.message,h3,.heartbeat-heart{transition:color 1.2s ease,fill 1.2s ease,border-color 1.2s ease}
+
+.center{min-height:100vh;display:grid;place-items:center;padding:34px 18px;position:relative;z-index:2}
+.screen{width:min(100%,760px);text-align:center;position:relative;z-index:2}
 .screen.collection{width:min(100%,940px)}
 .screen.appear{animation:appear .85s ease both}
 @keyframes appear{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -26,16 +32,8 @@ h1,h2,.serif{font-family:"Cormorant Garamond",serif;font-weight:400}
 h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .intro{color:var(--muted);font-size:13px;letter-spacing:.06em;line-height:1.8}
 
-/* ================= КОЛЛЕКЦИЯ ================= */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:14px;margin:44px 0 0}
-.card{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;
-  padding:20px 18px 16px;border:1px solid var(--line);border-radius:16px;
-  background:linear-gradient(145deg,#ffffff0a,#ffffff03);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  font:inherit;color:inherit;text-align:left;cursor:pointer;
-  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease,background .35s ease;
-}
+.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 18px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#ffffff0a,#ffffff03);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease,background .35s ease}
 .card:not(.locked):hover{transform:translateY(-6px);border-color:rgba(255,231,238,.34);box-shadow:0 20px 44px #08060b77;background:linear-gradient(145deg,#ffffff12,#ffffff05)}
 .card:not(.locked):hover .card-arrow{transform:translateX(5px)}
 .card:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
@@ -66,7 +64,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .collection-foot{margin-top:38px;color:#897888;font-size:10px;letter-spacing:.18em;line-height:2.2}
 .collection-foot .count{display:block;color:#a999a8;letter-spacing:.14em}
 
-/* ================= ЭКРАН С КОНВЕРТОМ ================= */
 .envelope-wrap{margin:44px auto 0;width:190px;height:142px;position:relative;cursor:pointer;filter:drop-shadow(0 18px 35px #08060b88);transition:transform .35s}
 .envelope-wrap:hover{transform:translateY(-6px) rotate(-1deg)}
 .envelope{position:absolute;inset:20px 0 0;background:linear-gradient(145deg,#d8a9b5,#a96f84);border-radius:4px 4px 10px 10px;overflow:hidden}
@@ -77,15 +74,7 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .opening .flap{transform:rotateX(180deg)}
 .opening .seal{opacity:0}
 
-/* ================= ЗАМОК ================= */
-.lock-wrap{
-  margin:26px auto 0;width:min(100%,340px);
-  display:flex;flex-direction:column;align-items:center;gap:16px;
-  padding:26px 24px 24px;border:1px solid var(--line);border-radius:18px;
-  background:linear-gradient(145deg,#ffffff0c,#ffffff03);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  box-shadow:0 18px 44px #08060b66;
-}
+.lock-wrap{margin:26px auto 0;width:min(100%,340px);display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 24px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#ffffff0c,#ffffff03);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 18px 44px #08060b66}
 .padlock{position:relative;width:78px;height:78px;display:grid;place-items:center;margin-bottom:2px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 .padlock svg{width:100%;height:100%;filter:drop-shadow(0 8px 16px #08060b88)}
 .padlock .shackle{transform-origin:50% 42%;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .4s}
@@ -93,20 +82,11 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .padlock.unlocked .shackle{transform:translateY(-5px) rotate(-14deg);opacity:.95}
 .lock-code-label{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--rose);margin-bottom:2px}
 .code-inputs{display:flex;gap:12px;justify-content:center}
-.code-input{
-  width:56px;height:64px;text-align:center;font-family:"Cormorant Garamond",serif;font-size:30px;
-  color:#fff0ef;background:#241a2ce6;border:1px solid rgba(217,167,180,.4);border-radius:12px;
-  outline:none;caret-color:var(--rose);transition:border-color .3s,box-shadow .3s,transform .2s;
-  font-variant-numeric:tabular-nums;
-}
+.code-input{width:56px;height:64px;text-align:center;font-family:"Cormorant Garamond",serif;font-size:30px;color:#fff0ef;background:#241a2ce6;border:1px solid rgba(217,167,180,.4);border-radius:12px;outline:none;caret-color:var(--rose);transition:border-color .3s,box-shadow .3s,transform .2s;font-variant-numeric:tabular-nums}
 .code-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(217,167,180,.15),0 8px 22px #08060b77}
 .code-input.filled{border-color:rgba(217,167,180,.65)}
 .code-input.error{animation:shake .45s ease;border-color:#c96f7f}
-.code-submit{
-  margin-top:6px;padding:12px 30px;border-radius:999px;border:1px solid rgba(217,167,180,.5);
-  background:linear-gradient(145deg,#d9a7b41f,#d9a7b40a);color:#f0dbe2;font:inherit;font-size:10.5px;
-  letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background .3s,border-color .3s,transform .2s,box-shadow .3s;
-}
+.code-submit{margin-top:6px;padding:12px 30px;border-radius:999px;border:1px solid rgba(217,167,180,.5);background:linear-gradient(145deg,#d9a7b41f,#d9a7b40a);color:#f0dbe2;font:inherit;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background .3s,border-color .3s,transform .2s,box-shadow .3s}
 .code-submit:hover{background:linear-gradient(145deg,#d9a7b433,#d9a7b41a);border-color:var(--rose);transform:translateY(-2px);box-shadow:0 12px 28px #08060b77}
 .code-submit:active{transform:translateY(0)}
 .lock-hint{font-size:10.5px;letter-spacing:.08em;color:#a999a8;line-height:1.7;text-align:center}
@@ -114,7 +94,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .unlock-success{animation:unlockGlow .9s ease}
 @keyframes unlockGlow{0%{box-shadow:0 18px 44px #08060b66}40%{box-shadow:0 0 0 4px rgba(217,167,180,.25),0 18px 44px #08060b88}100%{box-shadow:0 18px 44px #08060b66}}
 
-/* ================= ПИСЬМО ================= */
 .heart{font-size:23px;color:var(--rose);margin:0 0 16px}
 .message{max-width:590px;margin:0 auto 42px;color:#eadde0;font-family:"Cormorant Garamond",serif;font-size:clamp(22px,4vw,30px);line-height:1.45;white-space:pre-line}
 .counter-label{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--rose);margin-bottom:20px}
@@ -128,7 +107,20 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 .back:hover{color:#f0dbe2;border-color:#c79cae}
 .back.small{font-size:10px;letter-spacing:.12em;opacity:.8;margin-top:26px}
 
-/* тост */
+.heartbeat-zone{display:flex;flex-direction:column;align-items:center;gap:16px;margin:34px auto 10px}
+.heartbeat-wrap{position:relative;width:200px;height:200px;display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;border-radius:50%}
+.heartbeat-wrap:focus-visible{outline:2px solid var(--rose);outline-offset:8px}
+.heartbeat-glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(217,167,180,.42),transparent 65%);opacity:.45;transition:opacity .5s ease,transform .5s ease,background 1.2s ease;pointer-events:none}
+.heartbeat-wrap.holding .heartbeat-glow{opacity:1;transform:scale(1.15)}
+.heartbeat-wrap.calm .heartbeat-glow{background:radial-gradient(circle,rgba(242,166,90,.65),transparent 70%);opacity:.95;animation:calmGlow 4.5s ease-in-out infinite}
+@keyframes calmGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+.heartbeat-heart{width:120px;height:120px;fill:var(--rose);filter:drop-shadow(0 0 14px rgba(217,167,180,.45));animation:heartbeatPulse .7s ease-in-out infinite;transform-origin:center;position:relative;z-index:1;pointer-events:none}
+@keyframes heartbeatPulse{0%,100%{transform:scale(1)}20%{transform:scale(1.16)}30%{transform:scale(1.02)}45%{transform:scale(1.09)}60%{transform:scale(1)}}
+.heartbeat-hint{font-size:11px;letter-spacing:.1em;line-height:1.7;color:var(--muted);text-align:center;max-width:290px;transition:opacity .8s ease,color 1.2s ease}
+.heartbeat-hint.done{opacity:0}
+.heartbeat-text{max-width:540px;margin:16px auto 10px;font-family:"Cormorant Garamond",serif;font-size:clamp(20px,3.6vw,26px);line-height:1.55;color:var(--cream);text-align:center;opacity:0;transform:translateY(14px);transition:opacity 1.4s ease,transform 1.4s ease,color 1.2s ease;pointer-events:none}
+.heartbeat-text.show{opacity:1;transform:none}
+
 .toast{position:fixed;left:50%;bottom:32px;z-index:9;transform:translate(-50%,18px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:999px;border:1px solid var(--line);background:#241a2ce6;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e5d3da;font-size:11.5px;letter-spacing:.08em;text-align:center;max-width:calc(100% - 36px);box-shadow:0 14px 34px #08060b88;transition:opacity .35s ease,transform .35s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -138,14 +130,17 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
   .unit small{font-size:8px;letter-spacing:.12em}.message{margin-bottom:32px}
   .code-input{width:48px;height:58px;font-size:26px}
   .lock-wrap{padding:22px 16px 20px}
+  .heartbeat-wrap{width:170px;height:170px}
+  .heartbeat-heart{width:104px;height:104px}
 }
 </style>
 </head>
 <body>
 
+<div class="warm-bg" id="warmBg"></div>
+
 <main class="center">
 
-  <!-- ================= 1. КОЛЛЕКЦИЯ ПИСЕМ ================= -->
   <section class="screen collection" id="collection">
     <div class="eyebrow">коллекция писем</div>
     <h1>Письма<br>для тебя</h1>
@@ -154,7 +149,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
 
     <div class="grid">
 
-  <!-- письмо №1 — открытое -->
   <button class="card" id="openFirst" aria-label="Открыть первое письмо">
     <span class="card-top">
       <span class="card-num">письмо № 01</span>
@@ -166,7 +160,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <span class="card-foot"><span>17 октября 2026</span><span class="card-arrow">→</span></span>
   </button>
 
-  <!-- письмо №2 — теперь открытое -->
   <button class="card" id="openSecond" aria-label="Открыть второе письмо">
     <span class="card-top">
       <span class="card-num">письмо № 02</span>
@@ -202,7 +195,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     </div>
   </section>
 
-  <!-- ================= 2. ЭКРАН С КОНВЕРТОМ (как было) ================= -->
   <section class="screen hidden" id="welcome">
     <div class="eyebrow">первое письмо для тебя</div>
     <h1>Я хочу кое-что<br>сказать тебе</h1>
@@ -214,7 +206,6 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <button class="back small" id="backToCollection">← к коллекции писем</button>
   </section>
 
-  <!-- ================= 3. САМО ПИСЬМО ================= -->
   <section class="screen hidden" id="letter">
     <div class="heart">♾️✦ &nbsp; ❣️ &nbsp; ✦♾️</div>
     <div class="eyebrow">для самого дорогого человека</div>
@@ -232,91 +223,80 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <button class="back" id="back">← вернуться к конверту</button>
   </section>
 
-<!-- ================= 2.1 ЭКРАН С КОНВЕРТОМ ДЛЯ ПИСЬМА №2 + ЗАМОК ================= -->
-<section class="screen hidden" id="welcome2">
-  <div class="eyebrow">Как спокойно</div>
-  <h1>И вновь<br>для тебя</h1>
-  <div class="intro">Открой, когда будешь готова 💖</div>
+  <section class="screen hidden" id="welcome2">
+    <div class="eyebrow">Как спокойно</div>
+    <h1>И вновь<br>для тебя</h1>
+    <div class="intro">Открой, когда будешь готова 💖</div>
 
-  <!-- Замок с кодом -->
-  <div class="lock-wrap" id="lockWrap">
-    <div class="padlock" id="padlock" aria-hidden="true">
-      <!-- SVG реального замка -->
-      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- shackle -->
-        <path class="shackle" d="M32 46 V34 C32 23 40 15 50 15 C60 15 68 23 68 34 V46"
-              stroke="#e8bac5" stroke-width="8" stroke-linecap="round" fill="none"/>
-        <!-- body -->
-        <rect x="22" y="44" width="56" height="44" rx="10" fill="#a96f84" stroke="#edc4cc" stroke-width="2"/>
-        <!-- keyhole -->
-        <circle cx="50" cy="62" r="6" fill="#3d1f2b"/>
-        <rect x="47.5" y="66" width="5" height="12" rx="2.5" fill="#3d1f2b"/>
-      </svg>
+    <div class="lock-wrap" id="lockWrap">
+      <div class="padlock" id="padlock" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="shackle" d="M32 46 V34 C32 23 40 15 50 15 C60 15 68 23 68 34 V46"
+                stroke="#e8bac5" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <rect x="22" y="44" width="56" height="44" rx="10" fill="#a96f84" stroke="#edc4cc" stroke-width="2"/>
+          <circle cx="50" cy="62" r="6" fill="#3d1f2b"/>
+          <rect x="47.5" y="66" width="5" height="12" rx="2.5" fill="#3d1f2b"/>
+        </svg>
+      </div>
+
+      <div class="lock-code-label">код доступа</div>
+      <div class="code-inputs" id="codeInputs">
+        <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="0" aria-label="Цифра 1">
+        <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="1" aria-label="Цифра 2">
+        <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="2" aria-label="Цифра 3">
+      </div>
+      <button class="code-submit" id="codeSubmit">открыть письмо</button>
+      <div class="lock-hint">
+        Подсказка: <span class="units">количество единиц</span>
+      </div>
     </div>
 
-    <div class="lock-code-label">код доступа</div>
-    <div class="code-inputs" id="codeInputs">
-      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="0" aria-label="Цифра 1">
-      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="1" aria-label="Цифра 2">
-      <input class="code-input" type="text" inputmode="numeric" maxlength="1" data-index="2" aria-label="Цифра 3">
+    <div class="envelope-wrap" id="openLetter2" role="button" tabindex="0" aria-label="Открыть второе письмо" style="display:none;">
+      <div class="envelope"></div><div class="flap"></div><div class="seal">✧</div>
     </div>
-    <button class="code-submit" id="codeSubmit">открыть письмо</button>
-    <div class="lock-hint">
-      Подсказка: <span class="units">количество единиц</span>
+    <div class="tap" id="tapHint" style="display:none;">нажми на конверт</div>
+    <button class="back small" id="backToCollection2">← к коллекции писем</button>
+  </section>
+
+  <section class="screen hidden" id="letter2">
+    <div class="heart">✦♡ &nbsp; 💗 &nbsp; ♡✦</div>
+    <div class="eyebrow">Для самого уютного человека</div>
+    <p class="message" id="personalMessage2"></p>
+    <h3>Ты мой смысл жизни, моя мечта и цель<br>Люблю тебя<br>💕💓💕</h3>
+
+    <div class="heartbeat-zone">
+      <div class="heartbeat-wrap" id="heartbeatWrap" tabindex="0" role="button" aria-label="Удерживай сердце, чтобы оно успокоилось">
+        <div class="heartbeat-glow"></div>
+        <svg class="heartbeat-heart" id="heartPulse" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 88 C 22 68, 6 48, 6 32 C 6 18, 18 6, 32 6 C 41 6, 48 11, 50 19 C 52 11, 59 6, 68 6 C 82 6, 94 18, 94 32 C 94 48, 78 68, 50 88 Z"/>
+        </svg>
+      </div>
+      <div class="heartbeat-hint" id="heartbeatHint">Приложи руку и удерживай,<br>пока сердце не успокоится</div>
     </div>
-  </div>
 
-  <div class="envelope-wrap" id="openLetter2" role="button" tabindex="0" aria-label="Открыть второе письмо" style="display:none;">
-    <div class="envelope"></div><div class="flap"></div><div class="seal">✧</div>
-  </div>
-  <div class="tap" id="tapHint" style="display:none;">нажми на конверт</div>
-  <button class="back small" id="backToCollection2">← к коллекции писем</button>
-</section>
+    <div class="heartbeat-text" id="heartbeatText">
+      Только ты даёшь мне душевное спокойствие<br>Только ты согреваешь меня
+    </div>
 
-<!-- ================= 3.1 САМО ПИСЬМО №2 ================= -->
-<section class="screen hidden" id="letter2">
-  <div class="heart">✦♡ &nbsp; 💗 &nbsp; ♡✦</div>
-  <div class="eyebrow">Для самого уютного человека</div>
-  <p class="message" id="personalMessage2"></p>
-  <h3>Ты мой смысл жизни, моя мечта и цель<br>Люблю тебя<br>💕💓💕</h3>
-  <div class="counter-label">мы вместе уже</div>
-  <div class="counter">
-    <div class="unit"><div class="num" id="days2">000</div><small>дней</small></div>
-    <div class="unit"><div class="num" id="hours2">00</div><small>часов</small></div>
-    <div class="unit"><div class="num" id="minutes2">00</div><small>минут</small></div>
-    <div class="unit"><div class="num" id="seconds2">00</div><small>секунд</small></div>
-  </div>
-  <div class="since" id="sinceText2"></div>
-  <div class="footer">ВСЕ БОЛЬШЕ ХОЧУ К ТЕБЕ ♡</div>
-  <button class="back" id="back2">← вернуться к конверту</button>
-</section>
+    <div class="footer">ВСЕ БОЛЬШЕ ХОЧУ К ТЕБЕ ♡</div>
+    <button class="back" id="back2">← вернуться к конверту</button>
+  </section>
 </main>
 
 <div class="toast" id="toast">Это письмо ещё запечатано 💌</div>
 
 <script>
-//============================== настройки письма №1 ==============================
 const START_DATE = "2026-10-17T18:00:00";
 const PERSONAL_MESSAGE = "Люблю тебя больше всего на свете:\nбезгранично, неимоверно сильно\n💗🩷💗\nЭту дату я запомню на всю жизнь, хотя дело, конечно, не в дате, а в том, что произошло.\nЯ еще не раз расскажу тебе об этом, но сейчас скажу кратко: это был изумительный день, никогда я ещё не был так уверен в чём-то, как тогда. И я так рад, что всё получилось🥰\nЯ сказал, что не жалею о поступлении в лицей, единственная причина — это ты✨\nЯ ни о чём не жалею — каждая ошибка, каждое препятствие в моей жизни вело меня к тебе🤗";
-
-//============================== настройки письма №2 (заготовка) ==============================
-const START_DATE_2 = "2026-10-17T18:00:00"; // при необходимости поменяйте
-const PERSONAL_MESSAGE_2 = "Мне так приятно быть с тобой. Просто не описать словами те чувства, которые я испытываю, когда ты рядом. Все мои мысли успокаиваются, а душа согревается в твоём тепле. Я словно оказываюсь где-то вдали от всего мира, где могу спокойно отдохнуть от всех. И как же приятен мне твой голос — он для меня уже родной. Готов отдать всё, лишь бы проводить побольше времени вместе. Ты — мой уютный дом, в котором я чувствую себя в безопасности. Спасибо, что осветила мою жизнь. Только ты даёшь мне душевное спокойствие, только ты делаешь меня по-настоящему счастливым.";
-
-//============================== КОД ДЛЯ ЗАМКА ==============================
+const PERSONAL_MESSAGE_2 = "Мне так приятно быть с тобой. Просто не описать словами те чувства, которые я испытываю, когда ты рядом. Все мои мысли успокаиваются, а душа согревается в твоём тепле. Я словно оказываюсь где-то вдали от всего мира, где могу спокойно отдохнуть от всех. И как же приятен мне твой голос — он для меня уже родной. Готов отдать всё, лишь бы проводить побольше времени вместе. Ты — мой уютный дом, в котором я чувствую себя в безопасности. Спасибо, что осветила мою жизнь. Только ты делаешь меня по-настоящему счастливым.";
 const SECRET_CODE = "444";
 
-//===============================================================================
 document.getElementById("personalMessage").textContent = PERSONAL_MESSAGE;
 document.getElementById("personalMessage2").textContent = PERSONAL_MESSAGE_2;
 
 const start = new Date(START_DATE);
-const start2 = new Date(START_DATE_2);
-
 document.getElementById("sinceText").textContent =
   "с " + start.toLocaleDateString("ru-RU", {day:"numeric", month:"long", year:"numeric"});
-document.getElementById("sinceText2").textContent =
-  "с " + start2.toLocaleDateString("ru-RU", {day:"numeric", month:"long", year:"numeric"});
 
 function updateCounter(){
   let diff = Math.max(0, Date.now() - start.getTime());
@@ -329,24 +309,9 @@ function updateCounter(){
   document.getElementById("minutes").textContent = String(minutes).padStart(2,"0");
   document.getElementById("seconds").textContent = String(seconds).padStart(2,"0");
 }
-
-function updateCounter2(){
-  let diff = Math.max(0, Date.now() - start2.getTime());
-  const days = Math.floor(diff / 86400000); diff %= 86400000;
-  const hours = Math.floor(diff / 3600000); diff %= 3600000;
-  const minutes = Math.floor(diff / 60000);
-  const seconds = Math.floor((Date.now() - start2.getTime()) / 1000) % 60;
-  document.getElementById("days2").textContent    = String(days).padStart(3,"0");
-  document.getElementById("hours2").textContent   = String(hours).padStart(2,"0");
-  document.getElementById("minutes2").textContent = String(minutes).padStart(2,"0");
-  document.getElementById("seconds2").textContent = String(seconds).padStart(2,"0");
-}
-
 updateCounter();
-updateCounter2();
-setInterval(() => { updateCounter(); updateCounter2(); }, 1000);
+setInterval(updateCounter, 1000);
 
-/* -------------------- переключение экранов -------------------- */
 const screens = {
   collection: document.getElementById("collection"),
   welcome:    document.getElementById("welcome"),
@@ -371,7 +336,6 @@ function replay(el, cls){
   el.classList.add(cls);
 }
 
-/* -------------------- тост -------------------- */
 const toast = document.getElementById("toast");
 let toastTimer;
 function showToast(text){
@@ -380,10 +344,6 @@ function showToast(text){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
 }
-
-/* -------------------- коллекция → конверты -------------------- */
-const firstCard  = document.getElementById("openFirst");
-const secondCard = document.getElementById("openSecond");
 
 document.querySelectorAll(".card").forEach(card => {
   card.addEventListener("click", () => {
@@ -404,9 +364,7 @@ document.querySelectorAll(".card").forEach(card => {
   });
 });
 
-/* -------------------- конверт №1 → письмо №1 -------------------- */
 const envelope = document.getElementById("openLetter");
-
 function openEnvelope(){
   if (envelope.classList.contains("opening")) return;
   envelope.classList.add("opening");
@@ -415,13 +373,11 @@ function openEnvelope(){
     envelope.classList.remove("opening");
   }, 450);
 }
-
 envelope.addEventListener("click", openEnvelope);
 envelope.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
 });
 
-/* -------------------- ЗАМОК И КОД ДЛЯ ПИСЬМА №2 -------------------- */
 const lockWrap = document.getElementById("lockWrap");
 const padlock = document.getElementById("padlock");
 const codeInputs = Array.from(document.querySelectorAll(".code-input"));
@@ -432,24 +388,12 @@ const tapHint = document.getElementById("tapHint");
 let secondUnlocked = false;
 let lockBusy = false;
 
-function getCodeValue(){
-  return codeInputs.map(inp => inp.value.trim()).join("");
-}
-
-function clearCodeInputs(){
-  codeInputs.forEach(inp => {
-    inp.value = "";
-    inp.classList.remove("filled", "error");
-  });
-  codeInputs[0].focus();
-}
+function getCodeValue(){ return codeInputs.map(inp => inp.value.trim()).join(""); }
 
 function unlockSecondLetter(){
   if (secondUnlocked) return;
   secondUnlocked = true;
   lockBusy = true;
-
-  // визуал: замок открывается
   padlock.classList.add("unlocked");
   lockWrap.classList.add("unlock-success");
   codeInputs.forEach(inp => { inp.disabled = true; });
@@ -457,8 +401,6 @@ function unlockSecondLetter(){
   codeSubmit.textContent = "открыто ✦";
   codeSubmit.style.opacity = ".6";
   codeSubmit.style.cursor = "default";
-
-  // скрываем замок и показываем конверт
   setTimeout(() => {
     lockWrap.style.transition = "opacity .5s ease, transform .5s ease";
     lockWrap.style.opacity = "0";
@@ -475,73 +417,175 @@ function unlockSecondLetter(){
 
 function tryUnlock(){
   if (secondUnlocked || lockBusy) return;
-  const code = getCodeValue();
-  if (code === SECRET_CODE) {
+  if (getCodeValue() === SECRET_CODE) {
     unlockSecondLetter();
   } else {
-    codeInputs.forEach(inp => {
-      inp.classList.add("error");
-    });
+    codeInputs.forEach(inp => inp.classList.add("error"));
     setTimeout(() => {
-      codeInputs.forEach(inp => {
-        inp.classList.remove("error");
-        inp.value = "";
-        inp.classList.remove("filled");
-      });
+      codeInputs.forEach(inp => { inp.classList.remove("error"); inp.value = ""; inp.classList.remove("filled"); });
       codeInputs[0].focus();
     }, 500);
     showToast("Неверный код. Попробуй ещё 💫");
   }
 }
 
-// автопереход между полями
 codeInputs.forEach((input, idx) => {
   input.addEventListener("input", () => {
     input.value = input.value.replace(/\D/g, "").slice(0, 1);
     if (input.value) {
       input.classList.add("filled");
-      if (idx < codeInputs.length - 1) {
-        codeInputs[idx + 1].focus();
-      }
+      if (idx < codeInputs.length - 1) codeInputs[idx + 1].focus();
     } else {
       input.classList.remove("filled");
     }
   });
-
   input.addEventListener("keydown", e => {
-    if (e.key === "Backspace" && !input.value && idx > 0) {
-      codeInputs[idx - 1].focus();
-    }
-    if (e.key === "Enter") {
-      e.preventDefault();
-      tryUnlock();
-    }
+    if (e.key === "Backspace" && !input.value && idx > 0) codeInputs[idx - 1].focus();
+    if (e.key === "Enter") { e.preventDefault(); tryUnlock(); }
   });
-
-  input.addEventListener("focus", () => {
-    input.select();
-  });
+  input.addEventListener("focus", () => input.select());
 });
-
 codeSubmit.addEventListener("click", tryUnlock);
 
-// защита от ручного открытия второго конверта до разблокировки
 function openEnvelope2(){
   if (!secondUnlocked) return;
   if (envelope2.classList.contains("opening")) return;
+  Sound.ensure();
   envelope2.classList.add("opening");
   setTimeout(() => {
     showScreen("letter2");
     envelope2.classList.remove("opening");
+    // Запускаем фон и синхронизируемся с анимацией, когда экран уже виден.
+    // requestAnimationFrame нужен, чтобы getComputedStyle вернул актуальные значения.
+    requestAnimationFrame(() => {
+      Sound.bgStart(62, "calm");
+      Sound.syncToHeart(heartPulse, { keepPhase: false });
+    });
   }, 450);
 }
-
 envelope2.addEventListener("click", openEnvelope2);
 envelope2.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope2(); }
 });
 
-/* -------------------- назад -------------------- */
+const heartbeatWrap = document.getElementById("heartbeatWrap");
+const heartPulse    = document.getElementById("heartPulse");
+const heartbeatHint = document.getElementById("heartbeatHint");
+const heartbeatText = document.getElementById("heartbeatText");
+const warmBg        = document.getElementById("warmBg");
+
+const HOLD_MS = 3000;
+let holding = false;
+let holdStart = 0;
+let rafId = null;
+let heartCalm = false;
+
+/* ВАЖНО: animationDuration больше НЕ меняется во время удержания.
+   Раньше это вызывало «тряску»: браузер пересчитывает фазу при каждом
+   изменении длительности уже играющей анимации. Теперь период стабилен,
+   а «успокоение» показываем только цветом/свечением. Один раз в конце
+   перезапускаем анимацию с новым периодом 2.6s — это чистый рестарт. */
+function applyVisual(progress){
+  const glow = 12 + progress * 40;
+  const r = Math.round(217 + (242 - 217) * progress);
+  const g = Math.round(167 + (166 - 167) * progress);
+  const b = Math.round(180 + ( 90 - 180) * progress);
+  heartPulse.style.filter =
+    `drop-shadow(0 0 ${glow}px rgba(${r},${g},${b},${0.45 + progress * 0.35}))`;
+
+  // Сообщаем звуку актуальный период (он не меняется, но пусть знает про элемент).
+  Sound.syncToHeart(heartPulse, { keepPhase: true });
+}
+
+function heartbeatTick(){
+  if (!holding) return;
+  const elapsed = performance.now() - holdStart;
+  const progress = Math.min(1, elapsed / HOLD_MS);
+  applyVisual(progress);
+  if (progress >= 1) { completeHeartbeat(); return; }
+  rafId = requestAnimationFrame(heartbeatTick);
+}
+
+function startHeartbeat(e){
+  if (heartCalm) return;
+  if (e) e.preventDefault();
+  if (holding) return;
+
+  Sound.ensure();
+  holding = true;
+  holdStart = performance.now();
+  heartbeatWrap.classList.add("holding");
+
+  Sound.bgStart(62, "active");
+  Sound.syncToHeart(heartPulse, { keepPhase: false });
+
+  heartbeatTick();
+}
+
+function endHeartbeat(){
+  if (!holding) return;
+  holding = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  if (!heartCalm) {
+    heartbeatWrap.classList.remove("holding");
+    heartPulse.style.filter = "";
+    Sound.bgSet(62, "calm");
+    Sound.syncToHeart(heartPulse, { keepPhase: false });
+  }
+}
+
+/* Чистый рестарт CSS-анимации с новым периодом.
+   Сброс через animation:none → reflow → animation:NOVOE гарантирует,
+   что фаза начнётся с 0% (сжатие), и звук встанет ровно на её начало. */
+function restartHeartAnimation(periodSec){
+  const svg = heartPulse;
+  svg.style.animation = "none";
+  // Принудительный reflow, чтобы браузер «забыл» старую анимацию
+  void svg.getBoundingClientRect();
+  svg.style.animation = `heartbeatPulse ${periodSec}s ease-in-out infinite`;
+}
+
+function completeHeartbeat(){
+  if (heartCalm) return;
+  heartCalm = true;
+  holding = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+
+  heartbeatWrap.classList.remove("holding");
+  heartbeatWrap.classList.add("calm");
+
+  // 1) Сначала выставляем новый спокойный период и рестартуем анимацию с 0%.
+  restartHeartAnimation(2.6);
+  heartPulse.style.filter = "drop-shadow(0 0 40px rgba(242,166,90,.8))";
+
+  // 2) Затем переводим звук в режим peaceful и синхронизируем.
+  //    Теперь первый удар придёт ровно на старт нового визуального цикла,
+  //    а «лаб-даб» — на 45% периода.
+  Sound.warmChime();
+  document.body.classList.add("warm");
+  warmBg.classList.add("show");
+  Sound.bgSet(60 / 2.6, "peaceful");
+  Sound.syncToHeart(heartPulse, { keepPhase: false });
+
+  heartbeatHint.classList.add("done");
+  setTimeout(() => heartbeatText.classList.add("show"), 500);
+}
+
+heartbeatWrap.addEventListener("pointerdown", startHeartbeat);
+window.addEventListener("pointerup", endHeartbeat);
+window.addEventListener("pointercancel", endHeartbeat);
+window.addEventListener("blur", endHeartbeat);
+
+heartbeatWrap.addEventListener("keydown", e => {
+  if ((e.key === " " || e.key === "Enter") && !holding && !heartCalm) {
+    e.preventDefault();
+    startHeartbeat(e);
+  }
+});
+heartbeatWrap.addEventListener("keyup", e => {
+  if (e.key === " " || e.key === "Enter") endHeartbeat();
+});
+
 document.getElementById("back").addEventListener("click", () => showScreen("welcome"));
 document.getElementById("back2").addEventListener("click", () => showScreen("welcome2"));
 document.getElementById("backToCollection").addEventListener("click", () => {
@@ -552,6 +596,193 @@ document.getElementById("backToCollection2").addEventListener("click", () => {
   envelope2.classList.remove("opening");
   showScreen("collection");
 });
+document.querySelectorAll(".card").forEach(card => {
+  card.addEventListener("pointerdown", () => Sound.click());
+});
+envelope.addEventListener("pointerdown", () => Sound.open());
+envelope2.addEventListener("pointerdown", () => Sound.open());
+codeSubmit.addEventListener("pointerdown", () => Sound.click());
+</script>
+<script>
+/* ========================================================================
+   ЗВУК. Сердцебиение синхронизировано с CSS-анимацией сердца.
+
+   Ключевые изменения в этой версии:
+     - Период берётся прямо из getComputedStyle(heart).animationDuration
+       ПЕРЕД каждым планируемым ударом. Поэтому, когда мы один раз
+       рестартуем анимацию с 2.6s в completeHeartbeat, планировщик
+       со следующего удара уже играет 2.6s — никакого «сбивания» на стыке.
+     - syncToHeart с keepPhase=false жёстко ставит nextBeatTime на ближайшее
+       визуальное «сжатие». Это используется ТОЛЬКО при старте удержания
+       и при успокоении — когда мы сами только что начали новый цикл.
+     - Во время удержания мы НЕ меняем duration. Поэтому звук идёт ровно
+       в ритм картинки, никакой тряски.
+   ======================================================================== */
+const Sound = (() => {
+  let ctx = null, master = null;
+  let enabled = true;
+
+  let bgActive = false;
+  let bgMode = "calm";            // calm | active | peaceful
+  let schedulerTimer = null;
+  let nextBeatTime = 0;           // AudioContext-время следующего 1-го удара
+  let heartEl = null;             // сердце, у которого читаем CSS-период
+
+  const SECOND_PHASE = 0.45;      // второй удар на 45% цикла keyframes
+  const SCHEDULE_AHEAD = 0.15;    // сек, запас планировщика
+  const SCHEDULER_TICK = 20;      // мс
+
+  function ensure(){
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = 0.85;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function thump(when, freq = 62, gain = 0.9, dur = 0.18){
+    const c = ensure();
+    const osc = c.createOscillator();
+    const g   = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, when);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, when + dur);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(gain, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(g).connect(master);
+    osc.start(when);
+    osc.stop(when + dur + 0.02);
+  }
+
+  function pair(period, when){
+    const vol = bgMode === "peaceful" ? 0.55 : 0.5;
+    thump(when, 64, 0.85 * vol, 0.16);
+    thump(when + period * SECOND_PHASE, 54, 0.65 * vol, 0.22);
+  }
+
+  function warmChime(){
+    const c = ensure();
+    const now = c.currentTime;
+    [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+      const osc = c.createOscillator();
+      const g   = c.createGain();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      const t = now + i * 0.09;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      osc.connect(g).connect(master);
+      osc.start(t);
+      osc.stop(t + 1.7);
+    });
+  }
+
+  function click(){
+    const c = ensure();
+    thump(c.currentTime, 320, 0.25, 0.06);
+  }
+
+  function open(){
+    const c = ensure();
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g   = c.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(660, now + 0.28);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.12, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+    osc.connect(g).connect(master);
+    osc.start(now);
+    osc.stop(now + 0.45);
+  }
+
+  /* Период читаем прямо из CSS. Если элемент ещё не в DOM — 0.7. */
+  function readPeriod(){
+    if (!heartEl) return 0.7;
+    const d = parseFloat(getComputedStyle(heartEl).animationDuration);
+    return (isFinite(d) && d > 0) ? d : 0.7;
+  }
+
+  /* keepPhase=false — «прищёлкнуть» следующий удар к началу визуального цикла.
+     Используется при старте удержания и при успокоении (когда мы сами
+     только что начали новый цикл через рестарт animation).
+     keepPhase=true — только обновить ссылку на heartEl, не сбивая ритм. */
+  function syncToHeart(el, opts){
+    if (el) heartEl = el;
+    if (opts && opts.keepPhase) return;
+    if (!heartEl) return;
+
+    const dur = readPeriod();
+    let phase = 0;
+    const anims = heartEl.getAnimations ? heartEl.getAnimations() : [];
+    const anim = anims[0];
+    if (anim && anim.currentTime != null) {
+      const cycle = dur * 1000;
+      phase = (((anim.currentTime % cycle) / cycle) % 1 + 1) % 1;
+    }
+    const toStart = (1 - phase) * dur;
+    nextBeatTime = ensure().currentTime + Math.max(0.03, toStart);
+  }
+
+  /* Планировщик. Перед каждым запланированным ударом заново читаем период
+     из CSS. Если анимация только что рестартовала (2.6s) — следующий удар
+     автоматически будет на новом периоде. */
+  function scheduleNext(){
+    if (!bgActive) return;
+    const c = ensure();
+    let period = readPeriod();
+    while (nextBeatTime < c.currentTime + SCHEDULE_AHEAD) {
+      pair(period, nextBeatTime);
+      nextBeatTime += period;
+      period = readPeriod();
+    }
+  }
+
+  function loop(){
+    if (!bgActive) return;
+    scheduleNext();
+    schedulerTimer = setTimeout(loop, SCHEDULER_TICK);
+  }
+
+  function bgStart(_bpmIgnored, mode = "calm"){
+    ensure();
+    bgMode = mode;
+    if (bgActive) return;
+    bgActive = true;
+    nextBeatTime = ensure().currentTime + 0.03;
+    loop();
+  }
+
+  function bgStop(){
+    bgActive = false;
+    if (schedulerTimer) { clearTimeout(schedulerTimer); schedulerTimer = null; }
+  }
+
+  /* bgSet теперь только переключает режим (громкость). Темп — всегда из CSS. */
+  function bgSet(_bpm, mode){
+    if (mode) bgMode = mode;
+  }
+
+  /* Оставлено для совместимости. Ничего не делает: темп = CSS-период. */
+  function bgRamp(_from, _to, _ms, mode){
+    if (mode) bgMode = mode;
+  }
+
+  return {
+    ensure, warmChime, click, open,
+    bgStart, bgStop, bgSet, bgRamp, syncToHeart,
+    getBgBpm(){ return 60 / readPeriod(); },
+    toggle(on){ enabled = on; if (master) master.gain.value = on ? 0.85 : 0; },
+    isOn(){ return enabled; }
+  };
+})();
 </script>
 </body>
 </html>
