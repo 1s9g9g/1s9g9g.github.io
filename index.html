@@ -262,7 +262,7 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <div class="heart">✦♡ &nbsp; 💗 &nbsp; ♡✦</div>
     <div class="eyebrow">Для самого уютного человека</div>
     <p class="message" id="personalMessage2"></p>
-    <h3>Ты мой смысл жизни, моя мечта и цель<br>Люблю тебя<br>💕💓💕</h3>
+    
 
     <div class="heartbeat-zone">
       <div class="heartbeat-wrap" id="heartbeatWrap" tabindex="0" role="button" aria-label="Удерживай сердце, чтобы оно успокоилось">
@@ -277,7 +277,7 @@ h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:0 0 18px}
     <div class="heartbeat-text" id="heartbeatText">
       Только ты даёшь мне душевное спокойствие<br>Только ты согреваешь меня
     </div>
-
+    <h3>Ты мой смысл жизни, моя мечта и цель<br>Люблю тебя<br>💕💓💕</h3>
     <div class="footer">ВСЕ БОЛЬШЕ ХОЧУ К ТЕБЕ ♡</div>
     <button class="back" id="back2">← вернуться к конверту</button>
   </section>
@@ -455,8 +455,6 @@ function openEnvelope2(){
   setTimeout(() => {
     showScreen("letter2");
     envelope2.classList.remove("opening");
-    // Запускаем фон и синхронизируемся с анимацией, когда экран уже виден.
-    // requestAnimationFrame нужен, чтобы getComputedStyle вернул актуальные значения.
     requestAnimationFrame(() => {
       Sound.bgStart(62, "calm");
       Sound.syncToHeart(heartPulse, { keepPhase: false });
@@ -480,11 +478,6 @@ let holdStart = 0;
 let rafId = null;
 let heartCalm = false;
 
-/* ВАЖНО: animationDuration больше НЕ меняется во время удержания.
-   Раньше это вызывало «тряску»: браузер пересчитывает фазу при каждом
-   изменении длительности уже играющей анимации. Теперь период стабилен,
-   а «успокоение» показываем только цветом/свечением. Один раз в конце
-   перезапускаем анимацию с новым периодом 2.6s — это чистый рестарт. */
 function applyVisual(progress){
   const glow = 12 + progress * 40;
   const r = Math.round(217 + (242 - 217) * progress);
@@ -493,7 +486,6 @@ function applyVisual(progress){
   heartPulse.style.filter =
     `drop-shadow(0 0 ${glow}px rgba(${r},${g},${b},${0.45 + progress * 0.35}))`;
 
-  // Сообщаем звуку актуальный период (он не меняется, но пусть знает про элемент).
   Sound.syncToHeart(heartPulse, { keepPhase: true });
 }
 
@@ -534,13 +526,9 @@ function endHeartbeat(){
   }
 }
 
-/* Чистый рестарт CSS-анимации с новым периодом.
-   Сброс через animation:none → reflow → animation:NOVOE гарантирует,
-   что фаза начнётся с 0% (сжатие), и звук встанет ровно на её начало. */
 function restartHeartAnimation(periodSec){
   const svg = heartPulse;
   svg.style.animation = "none";
-  // Принудительный reflow, чтобы браузер «забыл» старую анимацию
   void svg.getBoundingClientRect();
   svg.style.animation = `heartbeatPulse ${periodSec}s ease-in-out infinite`;
 }
@@ -554,14 +542,10 @@ function completeHeartbeat(){
   heartbeatWrap.classList.remove("holding");
   heartbeatWrap.classList.add("calm");
 
-  // 1) Сначала выставляем новый спокойный период и рестартуем анимацию с 0%.
   restartHeartAnimation(2.6);
   heartPulse.style.filter = "drop-shadow(0 0 40px rgba(242,166,90,.8))";
 
-  // 2) Затем переводим звук в режим peaceful и синхронизируем.
-  //    Теперь первый удар придёт ровно на старт нового визуального цикла,
-  //    а «лаб-даб» — на 45% периода.
-  Sound.warmChime();
+  Sound.romanticResolve();
   document.body.classList.add("warm");
   warmBg.classList.add("show");
   Sound.bgSet(60 / 2.6, "peaceful");
@@ -605,18 +589,15 @@ codeSubmit.addEventListener("pointerdown", () => Sound.click());
 </script>
 <script>
 /* ========================================================================
-   ЗВУК. Сердцебиение синхронизировано с CSS-анимацией сердца.
-
-   Ключевые изменения в этой версии:
-     - Период берётся прямо из getComputedStyle(heart).animationDuration
-       ПЕРЕД каждым планируемым ударом. Поэтому, когда мы один раз
-       рестартуем анимацию с 2.6s в completeHeartbeat, планировщик
-       со следующего удара уже играет 2.6s — никакого «сбивания» на стыке.
-     - syncToHeart с keepPhase=false жёстко ставит nextBeatTime на ближайшее
-       визуальное «сжатие». Это используется ТОЛЬКО при старте удержания
-       и при успокоении — когда мы сами только что начали новый цикл.
-     - Во время удержания мы НЕ меняем duration. Поэтому звук идёт ровно
-       в ритм картинки, никакой тряски.
+   ЗВУК. Сердцебиение, синхронизированное с CSS-анимацией сердца.
+   Изменения этой версии:
+     - Удар стал «живым»: два осциллятора (sine+triangle) с микро-
+       расстройкой по частоте, lowpass-фильтр, мягкая атака/спад,
+       лёгкий стерео-сдвиг (1-й удар левее, 2-й правее).
+     - Финальный аккорд заменён на тихое романтичное разрешение
+       (A add9 с открытой квинтой, длинный release, очень тихо).
+     - В режиме "peaceful" звук мягче: удар с более низким lowpass,
+       плюс едва слышный фоновый дрон 55 Гц для «тепла».
    ======================================================================== */
 const Sound = (() => {
   let ctx = null, master = null;
@@ -625,12 +606,15 @@ const Sound = (() => {
   let bgActive = false;
   let bgMode = "calm";            // calm | active | peaceful
   let schedulerTimer = null;
-  let nextBeatTime = 0;           // AudioContext-время следующего 1-го удара
-  let heartEl = null;             // сердце, у которого читаем CSS-период
+  let nextBeatTime = 0;
+  let heartEl = null;
 
-  const SECOND_PHASE = 0.45;      // второй удар на 45% цикла keyframes
-  const SCHEDULE_AHEAD = 0.15;    // сек, запас планировщика
-  const SCHEDULER_TICK = 20;      // мс
+  const SECOND_PHASE = 0.45;
+  const SCHEDULE_AHEAD = 0.15;
+  const SCHEDULER_TICK = 20;
+
+  /* peace-режим: тихий тёплый дрон, включается один раз */
+  let droneNodes = null;
 
   function ensure(){
     if (!ctx) {
@@ -643,48 +627,157 @@ const Sound = (() => {
     return ctx;
   }
 
-  function thump(when, freq = 62, gain = 0.9, dur = 0.18){
+  function makePanner(){
     const c = ensure();
-    const osc = c.createOscillator();
-    const g   = c.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, when);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, when + dur);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(gain, when + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    osc.connect(g).connect(master);
-    osc.start(when);
-    osc.stop(when + dur + 0.02);
+    if (c.createStereoPanner) return c.createStereoPanner();
+    // fallback: узел-заглушка с полем pan (не влияет, но API совместим)
+    const g = c.createGain();
+    g.pan = { value: 0 };
+    return g;
+  }
+
+  /* Один «удар» сердца. mode влияет на тембр и громкость:
+     - active: ярче, lowpass ~ 400 Гц, лёгкий «воздух» сверху
+     - calm/peaceful: мягче, lowpass ~ 260 Гц, без «воздуха» */
+  function thump(when, freq, gain, dur, opts){
+    const c = ensure();
+    const mode = (opts && opts.mode) || bgMode;
+    const pan  = (opts && typeof opts.pan === "number") ? opts.pan : 0;
+
+    // микро-расстройка, чтобы удары не звучали одинаково
+    const detune = 1 + ((Math.random() - 0.5) * 0.06);
+
+    const out = c.createGain();
+    out.gain.value = 1;
+
+    const panner = makePanner();
+    panner.pan.value = pan;
+    out.connect(panner).connect(master);
+
+    // корпус удара: sine (низ) + triangle (тело)
+    const osc1 = c.createOscillator();
+    const osc2 = c.createOscillator();
+    osc1.type = "sine";
+    osc2.type = "triangle";
+    const f = freq * detune;
+    osc1.frequency.setValueAtTime(f, when);
+    osc1.frequency.exponentialRampToValueAtTime(f * 0.62, when + dur);
+    osc2.frequency.setValueAtTime(f * 1.004, when);
+    osc2.frequency.exponentialRampToValueAtTime(f * 0.6, when + dur);
+
+    const g1 = c.createGain();
+    const g2 = c.createGain();
+    g1.gain.setValueAtTime(0.0001, when);
+    g1.gain.exponentialRampToValueAtTime(gain, when + 0.012);
+    g1.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    g2.gain.setValueAtTime(0.0001, when);
+    g2.gain.exponentialRampToValueAtTime(gain * 0.35, when + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0001, when + dur * 0.9);
+
+    // мягкий lowpass: в peaceful ниже
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = (mode === "peaceful") ? 240 : (mode === "active" ? 420 : 300);
+    lp.Q.value = 0.7;
+
+    osc1.connect(g1).connect(lp);
+    osc2.connect(g2).connect(lp);
+    lp.connect(out);
+
+    osc1.start(when); osc1.stop(when + dur + 0.02);
+    osc2.start(when); osc2.stop(when + dur + 0.02);
+
+    // «воздух» — короткий высокий щелчок только в active
+    if (mode === "active") {
+      const air = c.createOscillator();
+      const ag  = c.createGain();
+      air.type = "sine";
+      air.frequency.setValueAtTime(190 * detune, when);
+      air.frequency.exponentialRampToValueAtTime(120, when + 0.05);
+      ag.gain.setValueAtTime(0.0001, when);
+      ag.gain.exponentialRampToValueAtTime(0.05, when + 0.005);
+      ag.gain.exponentialRampToValueAtTime(0.0001, when + 0.08);
+      air.connect(ag).connect(panner);
+      air.start(when); air.stop(when + 0.1);
+    }
   }
 
   function pair(period, when){
     const vol = bgMode === "peaceful" ? 0.55 : 0.5;
-    thump(when, 64, 0.85 * vol, 0.16);
-    thump(when + period * SECOND_PHASE, 54, 0.65 * vol, 0.22);
+    // 1-й удар — чуть левее и громче, 2-й — тише и правее
+    thump(when, 64, 0.85 * vol, 0.16, { pan: -0.18 });
+    thump(when + period * SECOND_PHASE, 54, 0.65 * vol, 0.22, { pan: 0.18 });
   }
 
-  function warmChime(){
+  /* Тихое романтичное разрешение: A add9 (A2, E3, A3, C#4, B4)
+     с очень мягкой атакой, длинным release, лёгким вибрато. */
+  function romanticResolve(){
     const c = ensure();
     const now = c.currentTime;
-    [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+
+    // очень тихий общий выход для аккорда
+    const chordBus = c.createGain();
+    chordBus.gain.value = 0.5;
+    chordBus.connect(master);
+
+    // лёгкий lowpass, чтобы было «киношно» и мягко
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1800;
+    lp.Q.value = 0.4;
+    lp.connect(chordBus);
+
+    // A major add9: A2, E3, A3, C#4, B4
+    const notes = [110.00, 164.81, 220.00, 277.18, 493.88];
+    // индивидуальные задержки, чтобы это было арпеджио, а не «удар»
+    const offsets = [0.00, 0.10, 0.22, 0.34, 0.52];
+    const gains   = [0.10, 0.08, 0.07, 0.06, 0.035];
+
+    notes.forEach((freq, i) => {
+      const t = now + offsets[i];
+
+      // основной голос — sine с плавным vibrato
       const osc = c.createOscillator();
-      const g   = c.createGain();
       osc.type = "sine";
-      osc.frequency.value = f;
-      const t = now + i * 0.09;
+      osc.frequency.value = freq;
+
+      const vibrato = c.createOscillator();
+      const vibDepth = c.createGain();
+      vibrato.frequency.value = 4.5 + i * 0.2;
+      vibDepth.gain.value = freq * 0.004;
+      vibrato.connect(vibDepth).connect(osc.frequency);
+
+      // очень мягкая огибающая: атака 0.35 с, спад 2.5 с
+      const g = c.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.18, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-      osc.connect(g).connect(master);
-      osc.start(t);
-      osc.stop(t + 1.7);
+      g.gain.exponentialRampToValueAtTime(gains[i], t + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+
+      osc.connect(g).connect(lp);
+      osc.start(t); osc.stop(t + 3.0);
+      vibrato.start(t); vibrato.stop(t + 3.0);
     });
+
+    // деликатный «колокольчик» сверху — E5 как искра
+    const bell = c.createOscillator();
+    const bellG = c.createGain();
+    bell.type = "sine";
+    bell.frequency.value = 659.25; // E5
+    const bt = now + 0.9;
+    bellG.gain.setValueAtTime(0.0001, bt);
+    bellG.gain.exponentialRampToValueAtTime(0.045, bt + 0.02);
+    bellG.gain.exponentialRampToValueAtTime(0.0001, bt + 1.6);
+    bell.connect(bellG).connect(lp);
+    bell.start(bt); bell.stop(bt + 1.7);
   }
+
+  /* Совместимость: старый вызов warmChime оставлен как алиас,
+     но играет тихое романтичное разрешение. */
+  function warmChime(){ romanticResolve(); }
 
   function click(){
     const c = ensure();
-    thump(c.currentTime, 320, 0.25, 0.06);
+    thump(c.currentTime, 320, 0.25, 0.06, { mode: "calm" });
   }
 
   function open(){
@@ -703,17 +796,12 @@ const Sound = (() => {
     osc.stop(now + 0.45);
   }
 
-  /* Период читаем прямо из CSS. Если элемент ещё не в DOM — 0.7. */
   function readPeriod(){
     if (!heartEl) return 0.7;
     const d = parseFloat(getComputedStyle(heartEl).animationDuration);
     return (isFinite(d) && d > 0) ? d : 0.7;
   }
 
-  /* keepPhase=false — «прищёлкнуть» следующий удар к началу визуального цикла.
-     Используется при старте удержания и при успокоении (когда мы сами
-     только что начали новый цикл через рестарт animation).
-     keepPhase=true — только обновить ссылку на heartEl, не сбивая ритм. */
   function syncToHeart(el, opts){
     if (el) heartEl = el;
     if (opts && opts.keepPhase) return;
@@ -731,9 +819,6 @@ const Sound = (() => {
     nextBeatTime = ensure().currentTime + Math.max(0.03, toStart);
   }
 
-  /* Планировщик. Перед каждым запланированным ударом заново читаем период
-     из CSS. Если анимация только что рестартовала (2.6s) — следующий удар
-     автоматически будет на новом периоде. */
   function scheduleNext(){
     if (!bgActive) return;
     const c = ensure();
@@ -751,9 +836,38 @@ const Sound = (() => {
     schedulerTimer = setTimeout(loop, SCHEDULER_TICK);
   }
 
+  /* фоновый дрон для peaceful: две синусоиды 55 и 110 Гц, gain 0.02 */
+  function startPeaceDrone(){
+    if (droneNodes) return;
+    const c = ensure();
+    const bus = c.createGain();
+    bus.gain.value = 0.0001;
+    bus.connect(master);
+
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 180;
+    lp.Q.value = 0.5;
+    lp.connect(bus);
+
+    const oscA = c.createOscillator(); oscA.type = "sine"; oscA.frequency.value = 55;
+    const oscB = c.createOscillator(); oscB.type = "sine"; oscB.frequency.value = 110;
+    const gA = c.createGain(); gA.gain.value = 0.7;
+    const gB = c.createGain(); gB.gain.value = 0.35;
+    oscA.connect(gA).connect(lp);
+    oscB.connect(gB).connect(lp);
+
+    oscA.start(); oscB.start();
+    // плавное появление
+    bus.gain.exponentialRampToValueAtTime(0.02, c.currentTime + 2.0);
+
+    droneNodes = { bus, oscA, oscB };
+  }
+
   function bgStart(_bpmIgnored, mode = "calm"){
     ensure();
     bgMode = mode;
+    if (mode === "peaceful") startPeaceDrone();
     if (bgActive) return;
     bgActive = true;
     nextBeatTime = ensure().currentTime + 0.03;
@@ -765,18 +879,19 @@ const Sound = (() => {
     if (schedulerTimer) { clearTimeout(schedulerTimer); schedulerTimer = null; }
   }
 
-  /* bgSet теперь только переключает режим (громкость). Темп — всегда из CSS. */
   function bgSet(_bpm, mode){
-    if (mode) bgMode = mode;
+    if (mode) {
+      bgMode = mode;
+      if (mode === "peaceful") startPeaceDrone();
+    }
   }
 
-  /* Оставлено для совместимости. Ничего не делает: темп = CSS-период. */
   function bgRamp(_from, _to, _ms, mode){
-    if (mode) bgMode = mode;
+    if (mode) bgSet(_from, mode);
   }
 
   return {
-    ensure, warmChime, click, open,
+    ensure, warmChime, click, open, romanticResolve,
     bgStart, bgStop, bgSet, bgRamp, syncToHeart,
     getBgBpm(){ return 60 / readPeriod(); },
     toggle(on){ enabled = on; if (master) master.gain.value = on ? 0.85 : 0; },
